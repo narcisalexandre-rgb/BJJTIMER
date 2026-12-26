@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="CDK BJJ PRO" />
+<meta name="theme-color" content="#070709" />
+<title>CDK BJJ PRO</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<link rel="icon" type="image/png" href="icons/icon-192.png" />
+<style>
+:root{--bg:#070709;--panel:#111116;--panel-2:#181820;--border:#272732;--gold:#d4af37;--gold-bright:#f5d76e;--text:#f4f4f6;--muted:#9a9aa8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100dvh;background:radial-gradient(circle at 50% -10%,rgba(212,175,55,.14),transparent 55%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;display:flex;justify-content:center;padding:max(14px,env(safe-area-inset-top)) 14px max(22px,env(safe-area-inset-bottom));overscroll-behavior-y:none;user-select:none;-webkit-user-select:none}
+.app{width:100%;max-width:440px;display:flex;flex-direction:column;gap:14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-badge{width:46px;height:46px;border-radius:999px;background:#070709;border:1.5px solid rgba(212,175,55,.6);display:grid;place-items:center;box-shadow:0 0 14px rgba(212,175,55,.2);overflow:hidden}
+h1{margin:0;font-size:1.15rem;font-weight:900;letter-spacing:.08em;color:var(--gold-bright)}
+.sub{font-size:.72rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.icon-btn{background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:9px 12px;font-size:.78rem;font-weight:800;letter-spacing:.04em;cursor:pointer}
+.icon-btn.active{border-color:var(--gold);color:var(--gold-bright)}
+.presets,.toggles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toggles{grid-template-columns:1fr 1fr}
+.preset-btn{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px;color:var(--text);text-align:left;cursor:pointer;transition:border-color .15s,transform .1s}
+.preset-btn:active{transform:scale(.97)}
+.preset-btn.selected{border-color:var(--gold);box-shadow:0 0 0 1px rgba(212,175,55,.35) inset}
+.preset-title{font-weight:900;font-size:.95rem;letter-spacing:.06em;color:var(--gold-bright)}
+.preset-meta{font-size:.74rem;color:var(--muted);margin-top:3px;font-weight:600}
+.stage{border-radius:26px;padding:18px 16px 16px;display:flex;flex-direction:column;align-items:center;gap:12px;border:1.5px solid;transition:background .45s,border-color .45s,box-shadow .45s}
+.stage.phase-prep{background:linear-gradient(160deg,#3b2506,#140f08);border-color:rgba(245,158,11,.75);box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 26px rgba(245,158,11,.22)}
+.stage.phase-work{background:linear-gradient(160deg,#4a0a18,#1a060b);border-color:rgba(239,68,68,.85);box-shadow:0 10px 34px rgba(0,0,0,.55),0 0 34px rgba(239,68,68,.38)}
+.stage.phase-rest{background:linear-gradient(160deg,#06402b,#051811);border-color:rgba(16,185,129,.85);box-shadow:0 10px 34px rgba(0,0,0,.55),0 0 34px rgba(16,185,129,.34)}
+.stage.phase-done{background:linear-gradient(160deg,#3a2f0b,#111116);border-color:rgba(245,215,110,.85);box-shadow:0 10px 34px rgba(0,0,0,.55),0 0 32px rgba(212,175,55,.35)}
+.stage.warn .time-readout{color:#ffd0d0;animation:pulse .5s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.06)}}
+.phase-pill{padding:5px 14px;border-radius:999px;font-size:.78rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;background:rgba(0,0,0,.35);color:var(--gold-bright);border:1px solid rgba(255,255,255,.22)}
+.ring-wrap{position:relative;width:248px;height:248px;display:grid;place-items:center;cursor:pointer}
+svg.ring{width:100%;height:100%;overflow:visible}
+.ring-bg{fill:none;stroke:rgba(0,0,0,.42);stroke-width:15}
+.ring-fg{fill:none;stroke-width:15;stroke-linecap:round;transform:rotate(-90deg);transform-origin:120px 120px;animation:flame 1.35s ease-in-out infinite alternate}
+.ring-fg.breeze-mode{animation:breeze 3.2s ease-in-out infinite alternate}
+.ember-head{animation:ember .9s ease-in-out infinite alternate}
+@keyframes flame{0%{filter:drop-shadow(0 0 6px rgba(250,204,21,.75)) drop-shadow(0 0 12px rgba(249,115,22,.5))}100%{filter:drop-shadow(0 0 10px rgba(255,243,176,.95)) drop-shadow(0 0 20px rgba(239,68,68,.65))}}
+@keyframes breeze{0%{filter:drop-shadow(0 0 7px rgba(125,211,252,.65)) drop-shadow(0 0 14px rgba(14,165,233,.38))}100%{filter:drop-shadow(0 0 13px rgba(224,242,254,.9)) drop-shadow(0 0 24px rgba(56,189,248,.55))}}
+@keyframes ember{from{opacity:.78}to{opacity:1}}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.time-readout{font-size:3.45rem;font-weight:900;font-variant-numeric:tabular-nums;line-height:1;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.round-readout{margin-top:8px;font-size:.82rem;color:rgba(255,255,255,.82);font-weight:800;letter-spacing:.08em}
+.total-remaining{margin-top:4px;font-size:.7rem;color:rgba(245,215,110,.88);font-weight:700;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.next-line{font-size:.74rem;color:rgba(255,255,255,.72);font-weight:700;letter-spacing:.06em;text-align:center}
+.controls{display:grid;grid-template-columns:1fr 2fr 1fr;gap:10px;width:100%}
+.btn{border:none;border-radius:16px;padding:15px 12px;font-size:.95rem;font-weight:900;letter-spacing:.06em;cursor:pointer;transition:transform .1s}
+.btn:active{transform:scale(.96)}
+.btn-primary{background:linear-gradient(135deg,var(--gold-bright),var(--gold));color:#09090b;box-shadow:0 4px 16px rgba(212,175,55,.35)}
+.btn-secondary{background:rgba(0,0,0,.42);color:var(--text);border:1px solid rgba(255,255,255,.18)}
+.settings-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.setting-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:12px 10px;text-align:center;cursor:pointer}
+.setting-card:active{border-color:var(--gold)}
+.locked .setting-card,.locked .stepper,.locked .preset-btn{opacity:.45;pointer-events:none}
+.setting-label{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.setting-val{font-size:1.2rem;font-weight:900;color:var(--gold-bright);margin-top:4px;font-variant-numeric:tabular-nums}
+.counts-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stepper{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between}
+.stepper button{width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);font-size:1.15rem;font-weight:800;cursor:pointer}
+.status-line{text-align:center;font-size:.73rem;color:var(--muted);font-weight:600}
+.stats{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:10px;text-align:center;font-size:.74rem;font-weight:800;letter-spacing:.06em;color:var(--gold-bright)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.modal-backdrop.open{display:flex}
+.picker-sheet{width:100%;max-width:440px;background:#121218;border-radius:24px 24px 0 0;border:1px solid var(--border);padding:16px 18px max(24px,env(safe-area-inset-bottom))}
+.picker-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.picker-head button{background:none;border:none;color:var(--gold-bright);font-weight:800;font-size:.95rem;cursor:pointer}
+.wheels{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px;height:180px;overflow:hidden}
+.wheels::after{content:"";position:absolute;left:0;right:0;top:66px;height:48px;border-top:1px solid rgba(212,175,55,.55);border-bottom:1px solid rgba(212,175,55,.55);pointer-events:none}
+.wheel{overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;padding:66px 0}
+.wheel::-webkit-scrollbar{display:none}
+.wheel-item{height:48px;display:grid;place-items:center;scroll-snap-align:center;font-size:1.35rem;font-weight:800;font-variant-numeric:tabular-nums}
+
+/* ===== Style FlexTimer ===== */
+.stage{--ink:#0b0b0d;color:var(--ink);padding:16px 16px 20px;gap:14px}
+.stage.phase-prep,.stage.phase-done{background:linear-gradient(170deg,#f9cf3a,#d99a0b);border-color:#ffe08a;box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 32px rgba(245,190,40,.35)}
+.stage.phase-work{background:linear-gradient(170deg,#ff6a5c,#c4161c);border-color:#ff9d93;box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 34px rgba(239,68,68,.45)}
+.stage.phase-rest{background:linear-gradient(170deg,#3fe0a8,#079669);border-color:#9bf0cf;box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 34px rgba(16,185,129,.4)}
+.stage.warn .time-readout{color:var(--ink)}
+.top{display:grid;grid-template-columns:1fr 1.4fr 1fr;width:100%;align-items:end}
+.tcol{display:flex;flex-direction:column;gap:2px}.tcol.c{text-align:center}.tcol.r{text-align:right}
+.tcol b{font-size:1.15rem;font-weight:900;letter-spacing:-.02em}
+.k{font-size:.62rem;letter-spacing:.22em;font-weight:800;opacity:.6}
+.segs{display:flex;gap:3px;width:100%;height:7px}
+.segs i{flex:1;min-width:2px;background:rgba(0,0,0,.16);border-radius:4px;overflow:hidden}
+.segs b{display:block;height:100%;width:0;background:var(--ink);border-radius:4px;transition:width .9s linear}
+.ring-wrap{width:min(100%,310px);height:auto;aspect-ratio:1}
+#ticks line{stroke:var(--ink);stroke-linecap:round;transition:opacity .25s}
+.phase-label{font-size:.78rem;font-weight:800;letter-spacing:.3em;opacity:.75}
+.time-readout{font-size:4.6rem;letter-spacing:-.03em;text-shadow:none;margin:4px 0}
+.bottom{width:100%;text-align:center;display:flex;flex-direction:column;gap:4px}
+.next-line,.total-remaining{color:var(--ink);opacity:.75;margin:0}
+.controls{display:flex;justify-content:space-between;align-items:flex-end;width:100%;padding:0 6px}
+.ctl{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:.62rem;font-weight:800;letter-spacing:.2em;opacity:1}
+.circle{width:62px;height:62px;border-radius:50%;border:none;background:rgba(255,255,255,.25);color:var(--ink);font-size:1.4rem;font-weight:900;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.4);transition:transform .1s}
+.circle:active{transform:scale(.93)}
+.ctl.main .circle{width:92px;height:92px;background:#101013;color:#fff;font-size:1.5rem;box-shadow:0 0 22px rgba(0,0,0,.45)}
+
+.hbtns{display:flex;gap:8px}
+.menu{display:none;flex-direction:column;gap:12px;background:var(--panel);border:1px solid var(--gold);border-radius:16px;padding:14px}
+.menu.open{display:flex}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mrow input[type=range]{flex:1;accent-color:var(--gold)}
+.mval{color:var(--gold-bright);min-width:42px;text-align:right;font-variant-numeric:tabular-nums}
+.menu select{flex:1;background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:9px;font-weight:700}
+.ls-bar{display:none}
+/* ===== Mode paysage : timer en GROS + bouton pause uniquement ===== */
+@media (orientation:landscape) and (max-height:600px){
+  body{padding:0;align-items:stretch}
+  .app{max-width:none;gap:0;height:100dvh}
+  header,.menu,.presets,.toggles,.settings-grid,.counts-row,#statsLine,#wakeStatus,.top,.segs,.phase-label,.restant,.bottom,.ctl.side,svg.ring{display:none!important}
+  .ls-bar{display:block;position:absolute;top:max(10px,env(safe-area-inset-top));left:max(18px,env(safe-area-inset-left));right:max(18px,env(safe-area-inset-right));height:6px;border-radius:3px;background:rgba(0,0,0,.16);overflow:hidden}
+  .ls-bar b{display:block;height:100%;background:var(--ink);opacity:.55;transform-origin:left;border-radius:3px}
+  .stage{position:relative;flex:1;border-radius:0;border-width:0;justify-content:center;gap:2vh;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+  .ring-wrap{width:100%;aspect-ratio:auto;flex:1;display:flex;align-items:center;justify-content:center}
+  .ring-center{position:static;inset:auto}
+  .time-readout{font-size:min(31vw,66vh)}
+  .controls{justify-content:center}
+  .ctl.main .circle{width:170px;height:60px;border-radius:30px}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header>
+    <div class="brand">
+      <div class="brand-badge">
+        <svg viewBox="0 0 120 120" width="40" height="40"><circle cx="60" cy="60" r="50" fill="none" stroke="#d4af37" stroke-width="6" stroke-dasharray="235 80" transform="rotate(-90 60 60)"/><rect x="18" y="52" width="84" height="14" rx="4" fill="#d4af37"/><rect x="50" y="48" width="20" height="22" rx="3" fill="#070709" stroke="#f5d76e" stroke-width="2"/><text x="60" y="36" text-anchor="middle" fill="#f5d76e" font-size="18" font-weight="900">BJJ</text></svg>
+      </div>
+      <div><h1>CDK BJJ PRO</h1><div class="sub">DEVELOPPED by NJ - V1.2</div></div>
+    </div>
+    <div class="hbtns"><button id="menuBtn" class="icon-btn" type="button">⚙ AUDIO</button><button id="soundToggle" class="icon-btn active" type="button">SON ON</button></div>
+  </header>
+  <div id="menuPanel" class="menu">
+    <div class="mrow"><span class="setting-label">Volume</span><input id="volRange" type="range" min="0" max="100" step="5"><b id="volVal" class="mval"></b></div>
+    <div class="mrow"><span class="setting-label">Son top / fin</span><select id="sndSel"><option value="klaxon">Klaxon</option><option value="gong">Gong</option><option value="bip">Bip</option><option value="perso">Perso (mes fichiers)</option></select><button id="testSnd" class="icon-btn" type="button">TESTER</button></div>
+    <div class="mrow"><span class="setting-label">Reprise auto après fermeture</span><button id="resumeToggle" class="icon-btn" type="button">ON</button></div>
+  </div>
+
+  <div class="presets">
+    <button class="preset-btn selected" data-preset="drill" type="button"><div class="preset-title">DRILL</div><div class="preset-meta">10s • 3:00 • 1:00 • ×15</div></button>
+    <button class="preset-btn" data-preset="combat" type="button"><div class="preset-title">COMBAT</div><div class="preset-meta">10s • 5:00 • 1:30 • ×30</div></button>
+  </div>
+
+  <div class="toggles">
+    <button id="voiceToggle" class="icon-btn" type="button">VOIX OFF</button>
+    <button id="swapToggle" class="icon-btn" type="button">MI-TEMPS OFF</button>
+  </div>
+
+  <section id="stage" class="stage phase-prep">
+    <div class="ls-bar"><b id="lsFill"></b></div>
+    <div class="top">
+      <div class="tcol"><span class="k">CYCLE</span><b id="cycleTop">1/1</b></div>
+      <div class="tcol c"><span class="k">CDK BJJ</span><b id="statusTop">• PRÊT</b></div>
+      <div class="tcol r"><span class="k">SÉRIE</span><b id="roundTop">1/15</b></div>
+    </div>
+    <div id="segs" class="segs"></div>
+    <div class="ring-wrap" id="ringWrap">
+      <svg class="ring" viewBox="0 0 240 240"><g id="ticks"></g></svg>
+      <div class="ring-center">
+        <div id="phasePill" class="phase-label">PRÉPARATION</div>
+        <div id="timeReadout" class="time-readout">00:10</div>
+        <div class="restant k">RESTANT</div>
+      </div>
+    </div>
+    <div class="bottom">
+      <span class="k">DÉROULÉ</span>
+      <div id="nextLine" class="next-line"></div>
+      <div id="totalRemainingReadout" class="total-remaining"></div>
+    </div>
+    <div class="controls">
+      <div class="ctl side"><button id="resetBtn" class="circle" type="button">↺</button><span>RESET</span></div>
+      <div class="ctl main"><button id="startBtn" class="circle" type="button">▶</button></div>
+      <div class="ctl side"><button id="skipBtn" class="circle" type="button">⏭</button><span>SKIP</span></div>
+    </div>
+  </section>
+
+  <div class="settings-grid">
+    <div class="setting-card" data-field="prep"><div class="setting-label">Prépa</div><div id="prepVal" class="setting-val"></div></div>
+    <div class="setting-card" data-field="work"><div class="setting-label">Exercice</div><div id="workVal" class="setting-val"></div></div>
+    <div class="setting-card" data-field="rest"><div class="setting-label">Repos</div><div id="restVal" class="setting-val"></div></div>
+  </div>
+
+  <div class="counts-row">
+    <div class="stepper"><button id="roundsMinus" type="button">−</button><div><div class="setting-label" style="text-align:center">Séries</div><div id="roundsVal" class="setting-val" style="margin-top:0;text-align:center"></div></div><button id="roundsPlus" type="button">+</button></div>
+    <div class="stepper"><button id="cyclesMinus" type="button">−</button><div><div class="setting-label" style="text-align:center">Cycles</div><div id="cyclesVal" class="setting-val" style="margin-top:0;text-align:center"></div></div><button id="cyclesPlus" type="button">+</button></div>
+  </div>
+
+  <div id="statsLine" class="stats"></div>
+  <div id="wakeStatus" class="status-line">Écran : verrouillage normal (maintien actif dès START)</div>
+</div>
+
+<div id="pickerModal" class="modal-backdrop" aria-hidden="true">
+  <div class="picker-sheet">
+    <div class="picker-head"><button id="pickerCancel" type="button">Annuler</button><strong id="pickerTitle" style="color:var(--gold-bright)">Réglage</strong><button id="pickerDone" type="button">OK</button></div>
+    <div class="wheels"><div id="minWheel" class="wheel"></div><div id="secWheel" class="wheel"></div></div>
+  </div>
+</div>
+
+<script>
+const PRESETS = {
+  drill:  { prep: 10, work: 180, rest: 60, rounds: 15, cycles: 1 },
+  combat: { prep: 10, work: 300, rest: 90, rounds: 30, cycles: 1 }
+};
+const AUDIO_FILES = { top: "audio/top.mp3", clackers: "audio/clackers.mp3", horn: "audio/horn.mp3", breath: "audio/breath.mp3" };
+const STORE = "cdkbjj.v12";
+
+const state = {
+  preset: "drill", ...PRESETS.drill,
+  phase: "prep", round: 1, cycle: 1,
+  remaining: 10, phaseTotal: 10, phaseEnd: 0, leftMs: 10000,
+  running: false, sound: true, voice: false, swap: false, vol: 70, snd: "klaxon", resume: true, editingField: null
+};
+
+// ---------- Persistance (réglages + stats) ----------
+let stats = { sessions: 0, seconds: 0, streak: 0, last: "" };
+try {
+  const s = JSON.parse(localStorage.getItem(STORE) || "{}");
+  if (s.cfg) Object.assign(state, s.cfg);
+  if (s.stats) stats = s.stats;
+} catch {}
+function save() {
+  try {
+    const { preset, prep, work, rest, rounds, cycles, sound, voice, swap, vol, snd, resume } = state;
+    localStorage.setItem(STORE, JSON.stringify({ cfg: { preset, prep, work, rest, rounds, cycles, sound, voice, swap, vol, snd, resume }, stats }));
+  } catch {}
+}
+function recordSession() {
+  const day = d => d.toLocaleDateString("sv");
+  const today = day(new Date()), y = new Date(); y.setDate(y.getDate() - 1);
+  if (stats.last !== today) stats.streak = stats.last === day(y) ? stats.streak + 1 : 1;
+  stats.last = today;
+  stats.sessions += 1;
+  stats.seconds += state.rounds * state.cycles * state.work;
+  save();
+}
+
+function saveSnap() {
+  try {
+    const fresh = state.phase === "prep" && state.round === 1 && state.cycle === 1 && !state.running && state.leftMs >= state.phaseTotal * 1000;
+    if (!state.resume || state.phase === "done" || fresh) { localStorage.removeItem(STORE + ".snap"); return; }
+    const left = state.running ? Math.max(0, state.phaseEnd - Date.now()) : state.leftMs;
+    const { prep, work, rest, rounds, cycles } = state;
+    localStorage.setItem(STORE + ".snap", JSON.stringify({ phase: state.phase, round: state.round, cycle: state.cycle, left, total: state.phaseTotal, cfg: { prep, work, rest, rounds, cycles }, ts: Date.now() }));
+  } catch {}
+}
+window.addEventListener("pagehide", saveSnap);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveSnap(); });
+
+// ---------- Anti-veille ----------
+let wakeLock = null, keepAliveAudio = null, timerId = null, rafId = null, breathInterval = null, audioCtx = null;
+const breathAudio = new Audio(AUDIO_FILES.breath); breathAudio.loop = true;
+const wakeStatus = document.getElementById("wakeStatus");
+
+function startKeepAlive() {
+  if (keepAliveAudio) return;
+  try {
+    keepAliveAudio = new Audio("data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA");
+    keepAliveAudio.loop = true; keepAliveAudio.volume = 0.01;
+    keepAliveAudio.play().catch(() => {});
+  } catch {}
+}
+function stopKeepAlive() {
+  if (keepAliveAudio) { try { keepAliveAudio.pause(); } catch {} keepAliveAudio = null; }
+}
+async function requestWakeLock() {
+  if (!state.running || state.phase === "done") return;
+  let ok = false;
+  if ("wakeLock" in navigator) {
+    try {
+      if (!wakeLock) {
+        wakeLock = await navigator.wakeLock.request("screen");
+        wakeLock.addEventListener("release", () => { wakeLock = null; });
+      }
+      ok = true;
+    } catch {}
+  }
+  startKeepAlive();
+  wakeStatus.textContent = ok ? "Écran : maintien éveillé actif (session en cours)" : "Écran : mode anti-veille iOS actif (session en cours)";
+}
+async function releaseWakeLock() {
+  if (wakeLock) { try { await wakeLock.release(); } catch {} wakeLock = null; }
+  if (!state.running) stopKeepAlive();
+  wakeStatus.textContent = state.phase === "done" ? "Écran : session terminée, verrouillage réautorisé" : "Écran : en pause, verrouillage réautorisé";
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && state.running) { requestWakeLock(); loop(); }
+});
+
+// ---------- Audio / voix / vibration ----------
+function applyVol() {
+  if (audioCtx && audioCtx.master) audioCtx.master.gain.value = state.vol / 100 * 1.5;
+  breathAudio.volume = Math.min(1, state.vol / 100);
+}
+function ensureAudio() {
+  if (!state.sound) return null;
+  if (!audioCtx) { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); audioCtx.master = audioCtx.createGain(); audioCtx.master.connect(audioCtx.destination); applyVol(); }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function playFileOrSynth(key, synth) {
+  if (!state.sound) return;
+  const el = new Audio(AUDIO_FILES[key]); el.volume = Math.min(1, state.vol / 100);
+  el.play().catch(synth);
+}
+function say(text) {
+  if (!state.voice || !state.sound || !("speechSynthesis" in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "fr-FR"; u.rate = 1.05; u.volume = Math.min(1, state.vol / 100);
+    speechSynthesis.speak(u);
+  } catch {}
+}
+function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch {} }
+
+function tone(freq, dur, type = "square", vol = 0.25) {
+  const ctx = ensureAudio(); if (!ctx) return;
+  const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(ctx.master); o.start(t); o.stop(t + dur + 0.02);
+}
+const synthBeep = (last) => { tone(last ? 1500 : 1000, last ? 0.35 : 0.16, "square", 0.7); };
+function synthTop() {
+  const ctx = ensureAudio(); if (!ctx) return;
+  const now = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = "sawtooth";
+  o.frequency.setValueAtTime(780, now); o.frequency.exponentialRampToValueAtTime(1180, now + 0.14);
+  g.gain.setValueAtTime(0.001, now); g.gain.exponentialRampToValueAtTime(0.32, now + 0.02); g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+  o.connect(g).connect(ctx.master); o.start(now); o.stop(now + 0.28);
+}
+function clapHit(ctx, t, vol) {
+  // claquement sec type "clackers" UFC : rafale de bruit + corps de bois
+  [0, 0.018].forEach((d, k) => {
+    const n = Math.floor(ctx.sampleRate * 0.1), buf = ctx.createBuffer(1, n, ctx.sampleRate), data = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 1300;
+    const g = ctx.createGain(); g.gain.value = vol * (k ? 0.7 : 1);
+    src.connect(hp).connect(g).connect(ctx.master); src.start(t + d);
+  });
+  const o = ctx.createOscillator(), og = ctx.createGain();
+  o.type = "triangle"; o.frequency.setValueAtTime(1800, t); o.frequency.exponentialRampToValueAtTime(450, t + 0.05);
+  og.gain.setValueAtTime(vol * 0.6, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+  o.connect(og).connect(ctx.master); o.start(t); o.stop(t + 0.08);
+}
+function synthClackers() {
+  const ctx = ensureAudio(); if (!ctx) return;
+  const t = ctx.currentTime;
+  [0, 0.22, 0.44].forEach((o, i) => clapHit(ctx, t + o, i === 2 ? 1 : 0.85));
+}
+function hornBlast(ctx, t, dur) {
+  [233, 294, 349].forEach(f => {
+    [0, 3].forEach(det => {
+      const o = ctx.createOscillator(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+      o.type = "sawtooth"; o.frequency.value = f + det; fl.type = "lowpass"; fl.frequency.value = 2400;
+      g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.025);
+      g.gain.setValueAtTime(0.16, t + dur - 0.08); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(fl).connect(g).connect(ctx.master); o.start(t); o.stop(t + dur + 0.02);
+    });
+  });
+}
+function synthHorn() { const ctx = ensureAudio(); if (ctx) hornBlast(ctx, ctx.currentTime, 1.0); }
+function synthDouble() { const ctx = ensureAudio(); if (!ctx) return; const t = ctx.currentTime; hornBlast(ctx, t, 0.45); hornBlast(ctx, t + 0.6, 0.45); }
+function gongStrike(ctx, t, decay) {
+  [1, 1.51, 2.07, 2.62, 3.34, 4.1].forEach((r, i) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.value = 150 * r * (1 + (Math.random() - 0.5) * 0.004);
+    g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(0.28 / (i + 1.2), t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.001, t + decay / (1 + i * 0.35));
+    o.connect(g).connect(ctx.master); o.start(t); o.stop(t + decay + 0.05);
+  });
+}
+function synthGong() { const ctx = ensureAudio(); if (ctx) gongStrike(ctx, ctx.currentTime, 2.8); }
+function synthGongDouble() { const ctx = ensureAudio(); if (!ctx) return; const t = ctx.currentTime; gongStrike(ctx, t, 1.6); gongStrike(ctx, t + 0.75, 2.2); }
+function synthBipStart() { tone(1000, 0.5, "square", 0.6); }
+function synthBipEnd() { tone(1000, 0.22, "square", 0.6); setTimeout(() => tone(1000, 0.22, "square", 0.6), 320); }
+const SND = {
+  klaxon: { start: synthHorn, end: synthDouble }, gong: { start: synthGong, end: synthGongDouble },
+  bip: { start: synthBipStart, end: synthBipEnd }, perso: { start: synthHorn, end: synthDouble }
+};
+function playSnd(key, fn) { if (!state.sound) return; state.snd === "perso" ? playFileOrSynth(key, fn) : fn(); }
+const playStart = () => playSnd("top", SND[state.snd].start);
+const playEnd = () => playSnd("horn", SND[state.snd].end);
+function synthSwap() { tone(660, 0.14, "triangle", 0.35); setTimeout(() => tone(990, 0.2, "triangle", 0.35), 170); }
+function synthBreathCycle() {
+  const ctx = ensureAudio();
+  if (!ctx || !state.running || state.phase !== "rest") return;
+  const n = Math.floor(ctx.sampleRate * 2.6), buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource(); src.buffer = buf;
+  const f = ctx.createBiquadFilter(); f.type = "bandpass"; f.Q.value = 1.6;
+  const g = ctx.createGain(), t = ctx.currentTime;
+  f.frequency.setValueAtTime(420, t); f.frequency.linearRampToValueAtTime(1250, t + 1.1); f.frequency.linearRampToValueAtTime(520, t + 2.5);
+  g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.14, t + 0.9); g.gain.linearRampToValueAtTime(0.02, t + 1.25);
+  g.gain.linearRampToValueAtTime(0.11, t + 1.6); g.gain.exponentialRampToValueAtTime(0.001, t + 2.55);
+  src.connect(f).connect(g).connect(ctx.master); src.start(t); src.stop(t + 2.6);
+}
+function startBreathLoop() {
+  stopBreathLoop();
+  if (!state.sound || !state.running || state.phase !== "rest") return;
+  breathAudio.play().catch(() => { synthBreathCycle(); breathInterval = setInterval(synthBreathCycle, 3400); });
+}
+function stopBreathLoop() {
+  breathAudio.pause(); breathAudio.currentTime = 0;
+  if (breathInterval) { clearInterval(breathInterval); breathInterval = null; }
+}
+
+// ---------- DOM ----------
+const $ = id => document.getElementById(id);
+const stage = $("stage");
+const startBtn = $("startBtn"), soundToggle = $("soundToggle");
+const CX = 120, CY = 120, R = 102, CIRC = 2 * Math.PI * R;
+
+const fmt = s => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+const fmtH = s => { const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return h ? `${h}h${String(m).padStart(2, "0")}` : `${m} min`; };
+
+function calcTotalRemaining() {
+  if (state.phase === "done") return 0;
+  const { rounds: R_, work, rest, prep, cycles } = state, r = state.round;
+  let rem = Math.max(0, state.remaining);
+  if (state.phase === "prep") rem += R_ * work + (R_ - 1) * rest;
+  else if (state.phase === "work") rem += (R_ - r) * (work + rest);
+  else rem += (R_ - r) * work + Math.max(0, R_ - r - 1) * rest;
+  rem += (cycles - state.cycle) * (prep + R_ * work + (R_ - 1) * rest);
+  return rem;
+}
+function nextLabel() {
+  if (state.phase === "done") return "";
+  const last = state.round >= state.rounds;
+  if (state.phase === "prep") return `ENSUITE : EXERCICE ${fmt(state.work)}`;
+  if (state.phase === "work" && !last && state.rest > 0) return `ENSUITE : REPOS ${fmt(state.rest)}`;
+  if (!last) return `ENSUITE : SÉRIE ${state.round + 1} • ${fmt(state.work)}`;
+  return state.cycle < state.cycles ? "ENSUITE : CYCLE SUIVANT" : "DERNIÈRE SÉRIE 🔥";
+}
+
+function ratioNow() {
+  const left = state.running ? Math.max(0, state.phaseEnd - Date.now()) : state.leftMs;
+  return state.phaseTotal > 0 ? Math.min(1, left / (state.phaseTotal * 1000)) : 0;
+}
+const tickEls = [], lsFill = $("lsFill"); let lastN = -1;
+function buildTicks() {
+  const g = $("ticks"), NS = "http://www.w3.org/2000/svg";
+  for (let i = 0; i < 60; i++) {
+    const a = i * 6 * Math.PI / 180, big = i % 5 === 0, r1 = big ? 88 : 94, r2 = 108;
+    const l = document.createElementNS(NS, "line");
+    l.setAttribute("x1", (CX + r1 * Math.sin(a)).toFixed(1)); l.setAttribute("y1", (CY - r1 * Math.cos(a)).toFixed(1));
+    l.setAttribute("x2", (CX + r2 * Math.sin(a)).toFixed(1)); l.setAttribute("y2", (CY - r2 * Math.cos(a)).toFixed(1));
+    l.setAttribute("stroke-width", big ? 3.4 : 1.8);
+    g.appendChild(l); tickEls.push(l);
+  }
+}
+function updateRing() {
+  const c = ratioNow();
+  lsFill.style.transform = `scaleX(${c})`;
+  const n = Math.ceil(c * 60 - 1e-6);
+  if (n === lastN) return;
+  lastN = n;
+  tickEls.forEach((t, i) => t.style.opacity = i < n ? 1 : 0.16);
+}
+function raf() { updateRing(); rafId = state.running ? requestAnimationFrame(raf) : null; }
+function startRing() { if (!rafId) rafId = requestAnimationFrame(raf); }
+
+function render() {
+  $("timeReadout").textContent = fmt(state.remaining);
+  $("roundTop").textContent = `${state.round}/${state.rounds}`;
+  $("cycleTop").textContent = `${state.cycle}/${state.cycles}`;
+  $("statusTop").textContent = state.running ? "• EN COURS" : state.phase === "done" ? "• TERMINÉ" :
+    (state.phase !== "prep" || state.round > 1 || state.leftMs < state.phaseTotal * 1000) ? "• EN PAUSE" : "• PRÊT";
+  const segs = $("segs");
+  if (segs.children.length !== state.rounds) {
+    segs.innerHTML = "<i><b></b></i>".repeat(state.rounds);
+  }
+  [...segs.children].forEach((el, i) => {
+    const n = i + 1; let w = 0;
+    if (state.phase === "done" || n < state.round) w = 100;
+    else if (n === state.round) w = state.phase === "work" ? (1 - ratioNow()) * 100 : state.phase === "rest" ? 100 : 0;
+    el.firstChild.style.width = w + "%";
+  });
+  const tr = calcTotalRemaining();
+  let tail = "";
+  if (state.running && tr > 0) tail = ` • FIN ${new Date(Date.now() + tr * 1000).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`;
+  $("totalRemainingReadout").textContent = `RESTE TOTAL : ${fmt(tr)}${tail}`;
+  $("nextLine").textContent = nextLabel();
+  ["prep", "work", "rest"].forEach(k => $(k + "Val").textContent = fmt(state[k]));
+  $("roundsVal").textContent = state.rounds; $("cyclesVal").textContent = state.cycles;
+  stage.className = `stage phase-${state.phase}`;
+  $("phasePill").textContent = { work: "EXERCICE", rest: "REPOS", done: "TERMINÉ", prep: "PRÉPARATION" }[state.phase];
+  startBtn.textContent = state.running ? "❚❚" : "▶";
+  soundToggle.textContent = state.sound ? "SON ON" : "MUET"; soundToggle.classList.toggle("active", state.sound);
+  $("voiceToggle").textContent = state.voice ? "VOIX ON" : "VOIX OFF"; $("voiceToggle").classList.toggle("active", state.voice);
+  $("swapToggle").textContent = state.swap ? "MI-TEMPS ON" : "MI-TEMPS OFF"; $("swapToggle").classList.toggle("active", state.swap);
+  document.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("selected", b.dataset.preset === state.preset));
+  $("app").classList.toggle("locked", state.running);
+  $("statsLine").textContent = `SÉANCES ${stats.sessions} • TAPIS ${fmtH(stats.seconds)} • SÉRIE ${stats.streak} J`;
+  if (!state.running) updateRing();
+  $("resumeToggle").textContent = state.resume ? "ON" : "OFF"; $("resumeToggle").classList.toggle("active", state.resume);
+  saveSnap();
+}
+
+// ---------- Moteur (basé sur l'horloge, sans dérive) ----------
+function setPhase(phase, chain = false) {
+  const base = chain ? state.phaseEnd : Date.now();
+  state.phase = phase;
+  if (phase === "done") {
+    const was = state.running;
+    state.remaining = 0; state.leftMs = 0; state.running = false;
+    clearInterval(timerId); stopBreathLoop(); releaseWakeLock();
+    if (was) { playEnd(); buzz([300, 100, 300]); say("Séance terminée. Osss !"); recordSession(); }
+    render(); return;
+  }
+  const dur = Math.max(1, state[phase]);
+  state.phaseTotal = state.remaining = dur;
+  state.phaseEnd = base + dur * 1000; state.leftMs = dur * 1000;
+  if (state.running) {
+    if (phase === "work") { playStart(); buzz(200); say("C'est parti !"); stopBreathLoop(); }
+    else if (phase === "rest") { playEnd(); buzz([120, 60, 120]); say("Repos"); startBreathLoop(); }
+    else stopBreathLoop();
+  }
+  render();
+}
+function nextStep(chain = false) {
+  const last = state.round >= state.rounds;
+  if (state.phase === "prep") return setPhase("work", chain);
+  if (state.phase === "work" && !last && state.rest > 0) return setPhase("rest", chain);
+  if (state.phase === "work" || state.phase === "rest") {
+    if (!last) { state.round++; return setPhase("work", chain); }
+    if (state.cycle < state.cycles) { state.cycle++; state.round = 1; return setPhase("prep", chain); }
+    return setPhase("done", chain);
+  }
+}
+function cues(rem) {
+  if (rem >= 1 && rem <= 3) { synthBeep(rem === 1); buzz(60); }
+  if (state.phase === "work") {
+    if (rem === 10) { playSnd("clackers", synthClackers); say("Dix secondes"); }
+    if (state.swap && state.work >= 60 && rem === Math.floor(state.work / 2)) { synthSwap(); buzz([150, 80, 150]); say("Changement de rôle"); }
+  }
+}
+function loop() {
+  if (!state.running) return;
+  let now = Date.now(), guard = 0;
+  while (state.running && now >= state.phaseEnd && guard++ < 500) nextStep(true);
+  if (!state.running) return;
+  now = Date.now();
+  const rem = Math.max(1, Math.ceil((state.phaseEnd - now) / 1000));
+  stage.classList.toggle("warn", state.phase === "work" && rem <= 3);
+  if (rem !== state.remaining) { state.remaining = rem; cues(rem); render(); }
+}
+function startPause() {
+  ensureAudio(); startKeepAlive();
+  if (state.phase === "done") resetTimer();
+  state.running = !state.running;
+  clearInterval(timerId);
+  if (state.running) {
+    state.phaseEnd = Date.now() + state.leftMs;
+    timerId = setInterval(loop, 200);
+    startRing(); requestWakeLock();
+    if (state.phase === "rest") startBreathLoop();
+  } else {
+    state.leftMs = Math.max(0, state.phaseEnd - Date.now());
+    stopBreathLoop(); releaseWakeLock();
+  }
+  render();
+}
+function resetTimer() {
+  state.running = false; clearInterval(timerId); stopBreathLoop(); releaseWakeLock();
+  stage.classList.remove("warn");
+  state.round = 1; state.cycle = 1;
+  setPhase("prep");
+}
+
+// ---------- Événements ----------
+document.querySelectorAll(".preset-btn").forEach(b => b.addEventListener("click", () => {
+  state.preset = b.dataset.preset; Object.assign(state, PRESETS[state.preset]); resetTimer(); save();
+}));
+startBtn.addEventListener("click", startPause);
+$("ringWrap").addEventListener("click", startPause);
+$("resetBtn").addEventListener("click", () => { resetTimer(); });
+$("skipBtn").addEventListener("click", () => {
+  if (state.phase === "done") return;
+  ensureAudio(); nextStep(false);
+});
+document.addEventListener("keydown", e => { if (e.code === "Space") { e.preventDefault(); startPause(); } });
+
+soundToggle.addEventListener("click", () => {
+  state.sound = !state.sound;
+  if (!state.sound) stopBreathLoop(); else if (state.running && state.phase === "rest") startBreathLoop();
+  save(); render();
+});
+$("voiceToggle").addEventListener("click", () => { state.voice = !state.voice; if (state.voice) say("Voix activée"); save(); render(); });
+$("swapToggle").addEventListener("click", () => { state.swap = !state.swap; save(); render(); });
+
+const bump = (k, d) => { state[k] = Math.max(1, state[k] + d); state.preset = "custom"; save(); render(); };
+$("roundsMinus").addEventListener("click", () => bump("rounds", -1));
+$("roundsPlus").addEventListener("click", () => bump("rounds", 1));
+$("cyclesMinus").addEventListener("click", () => bump("cycles", -1));
+$("cyclesPlus").addEventListener("click", () => bump("cycles", 1));
+
+// Roulettes réglage
+const modal = $("pickerModal"), minWheel = $("minWheel"), secWheel = $("secWheel"), ITEM_H = 48;
+for (let i = 0; i <= 59; i++) {
+  [[minWheel, "min"], [secWheel, "s"]].forEach(([w, u]) => {
+    const el = document.createElement("div"); el.className = "wheel-item";
+    el.textContent = `${String(i).padStart(2, "0")} ${u}`; w.appendChild(el);
+  });
+}
+document.querySelectorAll(".setting-card").forEach(card => card.addEventListener("click", () => {
+  const f = card.dataset.field; state.editingField = f;
+  $("pickerTitle").textContent = { prep: "Préparation", work: "Exercice", rest: "Repos" }[f];
+  modal.classList.add("open");
+  minWheel.scrollTop = Math.floor(state[f] / 60) * ITEM_H;
+  secWheel.scrollTop = (state[f] % 60) * ITEM_H;
+}));
+$("pickerCancel").addEventListener("click", () => modal.classList.remove("open"));
+$("pickerDone").addEventListener("click", () => {
+  const total = Math.max(0, Math.min(3599, Math.round(minWheel.scrollTop / ITEM_H) * 60 + Math.round(secWheel.scrollTop / ITEM_H)));
+  const f = state.editingField;
+  if (f) {
+    state[f] = total; state.preset = "custom";
+    if (!state.running && state.phase === f) { state.phaseTotal = state.remaining = Math.max(1, total); state.leftMs = state.remaining * 1000; }
+    save();
+  }
+  modal.classList.remove("open"); render();
+});
+
+function initMenu() {
+  $("volRange").value = state.vol; $("volVal").textContent = state.vol + "%"; $("sndSel").value = state.snd;
+  $("menuBtn").addEventListener("click", () => { const o = $("menuPanel").classList.toggle("open"); $("menuBtn").classList.toggle("active", o); });
+  $("volRange").addEventListener("input", e => { state.vol = +e.target.value; $("volVal").textContent = state.vol + "%"; applyVol(); save(); });
+  $("volRange").addEventListener("change", () => { ensureAudio(); synthBeep(false); });
+  $("sndSel").addEventListener("change", e => { state.snd = e.target.value; save(); });
+  $("testSnd").addEventListener("click", () => { ensureAudio(); startKeepAlive(); playSnd("top", SND[state.snd].start); setTimeout(() => playSnd("horn", SND[state.snd].end), 2200); });
+  $("resumeToggle").addEventListener("click", () => { state.resume = !state.resume; save(); render(); });
+}
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+buildTicks(); initMenu();
+(function () {
+  let snap = null;
+  try { snap = JSON.parse(localStorage.getItem(STORE + ".snap") || "null"); } catch {}
+  if (snap && state.resume && Date.now() - snap.ts < 12 * 3600e3 && snap.phase !== "done") {
+    Object.assign(state, snap.cfg, { round: snap.round, cycle: snap.cycle, phase: snap.phase, phaseTotal: snap.total, leftMs: snap.left, remaining: Math.max(1, Math.ceil(snap.left / 1000)), running: false });
+    render(); wakeStatus.textContent = "Séance reprise : appuyez sur ▶ pour continuer";
+    return;
+  }
+  setPhase("prep");
+})();
+</script>
+</body>
+</html>
