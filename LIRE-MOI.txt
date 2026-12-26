@@ -1,0 +1,2 @@
+Placez ici vos sons : top.mp3 (debut), horn.mp3 (fin), clackers.mp3 (10 s), breath.mp3 (repos).
+Puis choisissez 'Perso' dans le menu AUDIO.
